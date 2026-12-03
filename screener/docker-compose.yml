@@ -30,6 +30,6 @@ networks:
     # Do NOT add "internal: true" here, it would block outbound internet.
     ipam:
       config:
-        - subnet: 172.32.0.0/24           # confirm this doesn't overlap another Docker network
+        - subnet: 172.28.0.0/24           # confirm this doesn't overlap another Docker network
   cloudflare-web:
     external: true                        # created by the cloudflared stack, so start that first
