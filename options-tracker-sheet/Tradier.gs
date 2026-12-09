@@ -269,7 +269,7 @@ function runStrikeScreener(targetSheet) {
     return;
   }
 
-  sheet.getRange(SCR_TABLE_ROW, SCR_TABLE_COL, SCR_CLEAR_ROWS, 11).clearContent(); // 11 cols now that Theta's included
+  sheet.getRange(SCR_TABLE_ROW, SCR_TABLE_COL, SCR_CLEAR_ROWS, 13).clearContent();
 
   // Default strike range when left blank. Puts (CSPs) look below spot;
   // calls (CCs) look above spot -- ranges are asymmetric on purpose.
@@ -307,6 +307,7 @@ function runStrikeScreener(targetSheet) {
   const strikes = [];
   for (let s = startStrike; s <= endStrike; s += interval) strikes.push(s);
 
+  const spotPrice = Number(sheet.getRange(SCR_PRICE).getValue());
   let outRow = SCR_TABLE_ROW;
   const today = new Date();
 
@@ -329,13 +330,18 @@ function runStrikeScreener(targetSheet) {
       const mid = (match && match.bid != null && match.ask != null) ? (match.bid + match.ask) / 2 : "";
       const premium = (match && match.bid != null) ? match.bid * 100 : "";
       const typeLabel = optionType === "call" ? "Call" : "Put";
+      const intrinsic = (match && spotPrice)
+        ? Math.max(0, optionType === "call" ? spotPrice - actualStrike : actualStrike - spotPrice)
+        : "";
+      const extrinsic = (intrinsic !== "" && mid !== "") ? Math.max(0, mid - intrinsic) : "";
+      const typeLabel = optionType === "call" ? "Call" : "Put";
       const row = [
         typeLabel, dte, exp, actualStrike,
         match ? match.bid : "", mid, match ? match.ask : "",
         match && match.greeks ? match.greeks.delta : "",
         match && match.greeks ? match.greeks.mid_iv : "",
         match && match.greeks ? match.greeks.theta : "",
-        premium
+        premium, intrinsic, extrinsic
       ];
       sheet.getRange(outRow, SCR_TABLE_COL, 1, row.length).setValues([row]);
       outRow++;
